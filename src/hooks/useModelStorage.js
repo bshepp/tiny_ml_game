@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import * as tf from '@tensorflow/tfjs';
+import { loadTrainableModel } from '../models';
 
 const MODEL_STORAGE_KEY = 'indexeddb://tiny-ml-game-model';
 const MODEL_META_KEY = 'tiny-ml-game-model-meta';
@@ -102,7 +103,7 @@ export const useModelStorage = () => {
 
     setIsLoadingModel(true);
     try {
-      const model = await tf.loadLayersModel(MODEL_STORAGE_KEY);
+      const model = await loadTrainableModel(MODEL_STORAGE_KEY);
       console.log('Model loaded successfully from IndexedDB');
       return model;
     } catch (error) {

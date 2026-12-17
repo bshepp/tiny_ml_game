@@ -17,7 +17,7 @@ export const ARCH_LABELS = {
 export const ARCH_DESCRIPTIONS = {
   dense: 'Original 3-layer MLP. Fast to train, treats moves as flat features.',
   gru: 'Gated recurrent unit over the 5-step sequence. Better at order-sensitive patterns.',
-  transformer: 'Single self-attention block + feed-forward. Tiny (~1k params) but architecturally the same family as modern LLMs.',
+  transformer: 'Single self-attention block + feed-forward. Tiny (~600 params) but architecturally the same family as modern LLMs.',
 };
 
 const compile = (model) => {
@@ -110,6 +110,10 @@ const createTransformer = () => {
   const model = tf.model({ inputs: input, outputs: output });
   return compile(model);
 };
+
+// `model.save()` leaves out the optimizer and loss, so a model straight from
+// `tf.loadLayersModel` can predict but throws on `fit()` until it is compiled.
+export const loadTrainableModel = async (source) => compile(await tf.loadLayersModel(source));
 
 export const createModel = (arch = 'dense') => {
   switch (arch) {

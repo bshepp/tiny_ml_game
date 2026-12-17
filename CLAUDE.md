@@ -19,7 +19,7 @@ Single-page React app built with Vite (Vitest for tests). No routing, no backend
 ### Key Files
 
 - **App.jsx**: Main component with tabs (Game/Stats/About), model lifecycle (per arch), game state, AI strategies, theme, telemetry wiring, UI rendering
-- **models.js**: Model factory with `MODEL_ARCHITECTURES`, `ARCH_LABELS`, `ARCH_DESCRIPTIONS`, `createModel(arch)`. Three architectures share the same 15-feature input and 3-class softmax output:
+- **models.js**: Model factory with `MODEL_ARCHITECTURES`, `ARCH_LABELS`, `ARCH_DESCRIPTIONS`, `createModel(arch)`, `loadTrainableModel(source)`. Three architectures share the same 15-feature input and 3-class softmax output:
   - `dense`: original 128→64→32→3 MLP with L2+dropout
   - `gru`: reshape to (5,3) → GRU(32) → dense(16) → dense(3)
   - `transformer`: functional-API self-attention (single head, d_model=8): Q/K/V dense → scaled dot-product (`tf.layers.dot` + softmax) → residual+layerNorm → feed-forward → residual+layerNorm → globalAveragePooling1d → dense(3)
@@ -134,7 +134,7 @@ A `<select id="model-arch-select">` directly above the strategy radiogroup lets 
 Disabled by default. Activates only when `VITE_TELEMETRY_URL` is set at build time **and** the user clicks "Accept" on the consent banner.
 
 - `useTelemetry()` exposes `{consent, grant, deny, reset, recordRound, enabled, sessionId}`
-- After every round in `handlePlayerMove`, the app calls `telemetry.recordRound({playerMove, aiMove, result, sequence, strategy, modelArch})`. The hook adds `sessionId`, `schemaVersion`, and `timestamp` and fires-and-forgets via `fetch(..., {keepalive: true})`. The Lambda requires `playerMove`/`aiMove`/`result` at top level and strictly validates `sequence` entries (`src/App.telemetry.test.js` + `infra/lambda/index.test.mjs` pin both sides of the contract)
+- After every round in `handlePlayerMove`, the app calls `telemetry.recordRound({playerMove, aiMove, result, sequence, strategy, modelArch})`. The hook adds `sessionId`, `schemaVersion`, and `timestamp` and fires-and-forgets via `fetch(..., {keepalive: true})`. The Lambda requires `playerMove`/`aiMove`/`result` at top level and strictly validates `sequence` entries (`src/App.telemetry.test.jsx` + `infra/lambda/index.test.mjs` pin both sides of the contract)
 - `ConsentBanner` is mounted only when `telemetry.enabled && telemetry.consent === null`
 - No IP, no fingerprint, no cookies. Backend stores rounds with a 90-day TTL (DynamoDB auto-deletes)
 
@@ -175,7 +175,7 @@ All color-bearing components ship matching `dark:` variants; transitions are gat
 
 ## Testing
 
-Tests run under Vitest (`globals: true`, jsdom environment; see the `test` block in `vite.config.js`). TensorFlow.js is mocked in `src/__mocks__/@tensorflow/tfjs.js`, routed to all imports via `test.alias` (Vitest has no Jest-style automocking from `__mocks__` directories). The mock provides stub implementations for all TF.js APIs used in the app.
+Tests run under Vitest (`globals: true`, jsdom environment; see the `test` block in `vite.config.js`). TensorFlow.js is mocked in `src/__mocks__/@tensorflow/tfjs.js`, routed to all imports via `test.alias` (Vitest has no Jest-style automocking from `__mocks__` directories). The mock provides stub implementations for all TF.js APIs used in the app. The exception is `src/models.test.js`, which runs in Node against the real library to check that every architecture builds, trains, and still trains after a save and reload.
 
 Key test behaviors:
 - Vitest keeps mock implementations between tests by default (no `resetMocks` override needed, unlike CRA's Jest config)
@@ -190,7 +190,7 @@ The trained neural network model is saved to IndexedDB using TensorFlow.js's bui
 
 - **Auto-save**: Debounced save 1.5 s after each successful training run in the "learning" strategy
 - **Manual save**: "Save Model" button in the UI
-- **Load on startup**: Automatically loads the saved model if one exists **and** its recorded architecture matches the selected one. All architectures share the single IndexedDB slot, so the metadata tags the slot with `arch` and `loadModel(expectedArch)` refuses a mismatch
+- **Load on startup**: Automatically loads the saved model if one exists **and** its recorded architecture matches the selected one. All architectures share the single IndexedDB slot, so the metadata tags the slot with `arch` and `loadModel(expectedArch)` refuses a mismatch. `model.save()` doesn't store the optimizer or loss, so loading goes through `loadTrainableModel`, which recompiles the model; without that, `fit()` throws and the AI silently stops learning
 - **Reset**: "Reset AI Model" deletes the saved model before rebuilding, so a reload can't resurrect pre-reset weights
 - **Storage location**: IndexedDB (`indexeddb://tiny-ml-game-model`)
 - **Metadata**: `{exists, lastSaved, arch}` in localStorage (`tiny-ml-game-model-meta`)

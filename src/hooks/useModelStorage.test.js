@@ -30,6 +30,20 @@ describe('useModelStorage', () => {
     });
   });
 
+  test('a loaded model is compiled so it can keep training', async () => {
+    const saved = { compile: vi.fn() };
+    tf.loadLayersModel.mockResolvedValueOnce(saved);
+
+    const { result } = renderHook(() => useModelStorage());
+    let loaded;
+    await act(async () => {
+      loaded = await result.current.loadModel('dense');
+    });
+
+    expect(loaded).toBe(saved);
+    expect(saved.compile).toHaveBeenCalledTimes(1);
+  });
+
   test('transient load errors keep the saved-model metadata', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     localStorage.setItem(

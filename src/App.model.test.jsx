@@ -49,6 +49,20 @@ describe('Model persistence and architecture identity', () => {
     expect(screen.getByText(/Loaded from storage/i)).toBeInTheDocument();
   });
 
+  test.each(['gru', 'transformer'])('switching to the %s architecture rebuilds the model', async (arch) => {
+    render(<App />);
+    const select = await screen.findByLabelText(/neural model architecture/i);
+    await waitFor(() => expect(select).toBeEnabled());
+
+    fireEvent.change(select, { target: { value: arch } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/New model/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/neural model architecture/i)).toHaveValue(arch);
+  });
+
   test('saving the model records the current architecture in metadata', async () => {
     render(<App />);
 
@@ -113,6 +127,7 @@ describe('Model persistence and architecture identity', () => {
         data: () => Promise.resolve(new Float32Array([0.33, 0.33, 0.34])),
         dispose: vi.fn(),
       })),
+      compile: vi.fn(),
       fit: hangingFit,
       dispose: vi.fn(),
       save: vi.fn().mockResolvedValue({}),
