@@ -17,7 +17,7 @@ export const useGameStorage = (gameHistory, setGameHistory) => {
   // The save effect must not run until state has diverged from the caller's
   // initial value. A boolean "loaded" flag is not enough: both mount effects
   // run in the same commit, so a flag set by the load effect is already true
-  // when the save effect fires with the still-empty initial state — and under
+  // when the save effect fires with the still-empty initial state, and under
   // StrictMode's double-invoked effects that overwrites real persisted
   // history with []. Reference equality against the initial value is immune
   // to effect ordering.

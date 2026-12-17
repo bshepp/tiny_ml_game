@@ -7,7 +7,7 @@ const STRATEGY_DETAILS = [
     name: 'Learning',
     emoji: '🤖',
     summary: 'Neural network learns your style.',
-    body: 'Once you\'ve played 25 rounds, it retrains after every round on your most recent 25 games and predicts what you\'ll play next. It then plays the move that beats that prediction. (Before round 25 there isn\'t enough data to train on, so it plays mostly at random.) Predictions are sampled from a probability distribution (not argmax), with randomness annealing from 30% down to 5% as it gathers more data — so it commits to learned patterns over time. Pick the network architecture below.',
+    body: 'Once you\'ve played 25 rounds, it retrains after every round on your most recent 25 games and predicts what you\'ll play next. It then plays the move that beats that prediction. (Before round 25 there isn\'t enough data to train on, so it plays mostly at random.) Predictions are sampled from a probability distribution (not argmax), with randomness annealing from 30% down to 5% as it gathers more data, so it commits to learned patterns over time. Pick the network architecture below.',
   },
   {
     key: 'pattern',
@@ -28,13 +28,13 @@ const STRATEGY_DETAILS = [
     name: 'Random',
     emoji: '🎲',
     summary: 'Completely random moves.',
-    body: 'Uniform 1/3 chance for each move. The Nash-equilibrium baseline — unbeatable in expectation, but also unable to exploit any tendency you have.',
+    body: 'Uniform 1/3 chance for each move. The Nash-equilibrium baseline: unbeatable in expectation, but also unable to exploit any tendency you have.',
   },
 ];
 
 const ARCH_DETAILS = {
   dense:
-    'Three fully-connected layers (128 → 64 → 32 → 3) with ReLU, L2 regularization, and dropout. Treats the 15 input features as a flat vector — fast and a strong baseline, but blind to the temporal order of your moves.',
+    'Three fully-connected layers (128 → 64 → 32 → 3) with ReLU, L2 regularization, and dropout. Treats the 15 input features as a flat vector. Fast and a strong baseline, but blind to the temporal order of your moves.',
   gru:
     'Reshapes the 15 features into a (5 step × 3 feature) sequence and runs it through a GRU recurrent cell, then a small dense head. Better at picking up order-sensitive patterns like "after a loss I always switch."',
   transformer:
@@ -55,7 +55,7 @@ const StrategyInfoModal = ({ open, onClose }) => {
         onClose();
         return;
       }
-      // aria-modal promises the background is inert — keep Tab inside the
+      // aria-modal promises the background is inert, so keep Tab inside the
       // dialog so keyboard focus can't wander into the dimmed page.
       if (e.key !== 'Tab' || !dialogRef.current) return;
       const focusables = dialogRef.current.querySelectorAll(

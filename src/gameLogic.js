@@ -1,4 +1,4 @@
-// Pure game logic — no React, no TF.js. Safe to unit-test directly.
+// Pure game logic: no React, no TF.js. Safe to unit-test directly.
 
 export const MOVE_NAMES = ['Rock', 'Paper', 'Scissors'];
 

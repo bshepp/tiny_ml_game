@@ -105,7 +105,7 @@ const StatCard = ({ label, value, color = 'blue', srLabel }) => (
   </div>
 );
 
-// Theme management — class-based dark mode on <html>.
+// Theme management: class-based dark mode on <html>.
 const getInitialTheme = () => {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -248,7 +248,7 @@ const App = () => {
         try {
           loadedModel = await loadModel(modelArch);
         } catch (err) {
-          // No saved model — fall through to creating a new one.
+          // No saved model, so fall through to creating a new one.
         }
       }
 
@@ -256,11 +256,11 @@ const App = () => {
       if (loadedModel) {
         activeModel = loadedModel;
         setModelStatus('loaded');
-        setMessage('🧠 Loaded trained AI model — an AI-powered game with machine learning.\nChoose Rock, Paper, or Scissors!');
+        setMessage('🧠 Loaded trained AI model. An AI-powered game with machine learning.\nChoose Rock, Paper, or Scissors!');
       } else {
         activeModel = createAdvancedModel();
         setModelStatus('new');
-        setMessage('AI ready — an AI-powered game with machine learning.\nChoose Rock, Paper, or Scissors!');
+        setMessage('AI ready. An AI-powered game with machine learning.\nChoose Rock, Paper, or Scissors!');
         setModelAccuracy(0);
       }
 
@@ -402,7 +402,7 @@ const App = () => {
             validationSplit: 0.2,
           });
 
-          // Prefer validation accuracy — training accuracy on ≤20 samples
+          // Prefer validation accuracy: training accuracy on ≤20 samples
           // wildly overstates model skill.
           const h = trainResult.history;
           const accuracy = h.val_acc || h.val_accuracy || h.acc || h.accuracy;
@@ -779,7 +779,7 @@ const App = () => {
                 </div>
                 {gameHistory.length < TRAINING_BATCH_SIZE ? (
                   <div className="text-xs text-purple-700 dark:text-purple-300 mt-1">
-                    Training begins after {TRAINING_BATCH_SIZE} rounds — {TRAINING_BATCH_SIZE - gameHistory.length} more to go. Until then the network plays mostly at random.
+                    Training begins after {TRAINING_BATCH_SIZE} rounds ({TRAINING_BATCH_SIZE - gameHistory.length} more to go). Until then the network plays mostly at random.
                   </div>
                 ) : (
                   <div className="text-xs text-purple-700 dark:text-purple-300 mt-1">

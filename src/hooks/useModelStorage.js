@@ -97,7 +97,7 @@ export const useModelStorage = () => {
         return null;
       }
     } catch {
-      /* unreadable metadata — fall through and try the load */
+      /* unreadable metadata: fall through and try the load */
     }
 
     setIsLoadingModel(true);
@@ -109,7 +109,7 @@ export const useModelStorage = () => {
       // Model doesn't exist yet - this is expected on first run
       if (error.message?.includes('not found') || error.message?.includes('Cannot find')) {
         console.log('No saved model found, will create new one');
-        // Clear stale metadata — but only when the model is genuinely gone.
+        // Clear stale metadata, but only when the model is genuinely gone.
         // A transient IndexedDB failure is not proof of that, and wiping the
         // metadata would discard the arch tag and "saved model" status.
         safeRemoveItem(MODEL_META_KEY);

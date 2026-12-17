@@ -134,7 +134,7 @@ describe('App Component', () => {
       expect(screen.getByRole('button', { name: /play rock/i })).toBeEnabled();
     });
 
-    // Two clicks before the first (async) round resolves — neither may be lost.
+    // Two clicks before the first (async) round resolves; neither may be lost.
     fireEvent.click(screen.getByRole('button', { name: /play rock/i }));
     fireEvent.click(screen.getByRole('button', { name: /play scissors/i }));
 
@@ -305,7 +305,7 @@ describe('App Component', () => {
       expect(screen.getByRole('button', { name: /play rock/i })).toBeEnabled();
     });
 
-    // Message is "🧠 Loaded trained AI model — ..."; the glyph must sit in
+    // Message is "🧠 Loaded trained AI model. ..."; the glyph must sit in
     // its own aria-hidden span so it isn't read aloud by the live region.
     const emojiSpan = screen.getByText('🧠');
     expect(emojiSpan).toHaveAttribute('aria-hidden', 'true');

@@ -38,7 +38,7 @@ const isMockTensor = (v) =>
 const createMockModel = () => {
   const model = {
     add: vi.fn(),
-    // A fresh tensor per call, like real TF.js — a shared mockReturnValue
+    // A fresh tensor per call, like real TF.js: a shared mockReturnValue
     // tensor would escape tidy scopes and break dispose accounting.
     predict: vi.fn(() => createMockTensor([1, 3])),
     fit: vi.fn().mockResolvedValue({

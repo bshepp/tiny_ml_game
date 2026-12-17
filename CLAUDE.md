@@ -18,24 +18,24 @@ Single-page React app built with Vite (Vitest for tests). No routing, no backend
 
 ### Key Files
 
-- **App.jsx** — Main component: tabs (Game/Stats/About), model lifecycle (per arch), game state, AI strategies, theme, telemetry wiring, UI rendering
-- **models.js** — Model factory: `MODEL_ARCHITECTURES`, `ARCH_LABELS`, `ARCH_DESCRIPTIONS`, `createModel(arch)`. Three architectures share the same 15-feature input and 3-class softmax output:
-  - `dense` — original 128→64→32→3 MLP with L2+dropout
-  - `gru` — reshape to (5,3) → GRU(32) → dense(16) → dense(3)
-  - `transformer` — functional-API self-attention (single head, d_model=8): Q/K/V dense → scaled dot-product (`tf.layers.dot` + softmax) → residual+layerNorm → feed-forward → residual+layerNorm → globalAveragePooling1d → dense(3)
-- **api.js** — Telemetry HTTP client. `sendRound(payload)`, `fetchStats()`, `telemetryEnabled()`. All no-op when `VITE_TELEMETRY_URL` is unset.
-- **components/Tabs.jsx** — Accessible tablist with roving tabindex + arrow-key navigation
-- **components/StatsTab.jsx** — Global stats dashboard, fetches from telemetry API; degrades gracefully when no API is configured
-- **components/AboutTab.jsx** — Project info, runtime info (TF.js backend), privacy notes, consent reset button
-- **components/ConsentBanner.jsx** — Fixed bottom-right opt-in prompt for anonymous telemetry
-- **components/StrategyInfoModal.jsx** — Dialog explaining strategies/architectures: `role="dialog"` + `aria-modal`, focus trap, Escape close, focus restoration to trigger, body scroll lock
-- **gameLogic.js** — Pure helpers: `MOVE_NAMES`, `MOVE_EMOJI`, `getCounterMove`, `getResult`, `encodeGameSequence`, `playerMoveEntropy`, sequence constants
-- **hooks/useGameStorage.js** — localStorage persistence for game history (with feature detection)
-- **hooks/useModelStorage.js** — IndexedDB persistence for trained TF.js model
-- **hooks/useTelemetry.js** — Consent state (`tiny-ml-game-consent`), stable session id (`tiny-ml-game-session-id`), `recordRound(payload)` fire-and-forget
-- **infra/** — Terraform for AWS Lambda Function URL + DynamoDB. See `infra/README.md`.
-- **\_\_mocks\_\_/@tensorflow/tfjs.js** — Full TF.js mock for Vitest/jsdom tests, applied via the `test.alias` entry in `vite.config.js` (extended with `tf.input`, `layerNormalization`, `reshape`, `add`, `softmax`, `dot`, `globalAveragePooling1d`, chainable `apply` for the functional API). Tracks live tensors with real `tidy` scope semantics — `tf.memory().numTensors` counts undisposed mock tensors, so tests can assert leak-freedom
-- **components/ErrorBoundary.jsx** — Class-based boundary with a recoverable `role="alert"` fallback; wraps the Global Stats tab so malformed API data can't white-screen the app
+- **App.jsx**: Main component with tabs (Game/Stats/About), model lifecycle (per arch), game state, AI strategies, theme, telemetry wiring, UI rendering
+- **models.js**: Model factory with `MODEL_ARCHITECTURES`, `ARCH_LABELS`, `ARCH_DESCRIPTIONS`, `createModel(arch)`. Three architectures share the same 15-feature input and 3-class softmax output:
+  - `dense`: original 128→64→32→3 MLP with L2+dropout
+  - `gru`: reshape to (5,3) → GRU(32) → dense(16) → dense(3)
+  - `transformer`: functional-API self-attention (single head, d_model=8): Q/K/V dense → scaled dot-product (`tf.layers.dot` + softmax) → residual+layerNorm → feed-forward → residual+layerNorm → globalAveragePooling1d → dense(3)
+- **api.js**: Telemetry HTTP client. `sendRound(payload)`, `fetchStats()`, `telemetryEnabled()`. All no-op when `VITE_TELEMETRY_URL` is unset.
+- **components/Tabs.jsx**: Accessible tablist with roving tabindex + arrow-key navigation
+- **components/StatsTab.jsx**: Global stats dashboard, fetches from telemetry API; degrades gracefully when no API is configured
+- **components/AboutTab.jsx**: Project info, runtime info (TF.js backend), privacy notes, consent reset button
+- **components/ConsentBanner.jsx**: Fixed bottom-right opt-in prompt for anonymous telemetry
+- **components/StrategyInfoModal.jsx**: Dialog explaining strategies/architectures, with `role="dialog"` + `aria-modal`, focus trap, Escape close, focus restoration to trigger, body scroll lock
+- **gameLogic.js**: Pure helpers, including `MOVE_NAMES`, `MOVE_EMOJI`, `getCounterMove`, `getResult`, `encodeGameSequence`, `playerMoveEntropy`, sequence constants
+- **hooks/useGameStorage.js**: localStorage persistence for game history (with feature detection)
+- **hooks/useModelStorage.js**: IndexedDB persistence for trained TF.js model
+- **hooks/useTelemetry.js**: Consent state (`tiny-ml-game-consent`), stable session id (`tiny-ml-game-session-id`), `recordRound(payload)` fire-and-forget
+- **infra/**: Terraform for AWS Lambda Function URL + DynamoDB. See `infra/README.md`.
+- **\_\_mocks\_\_/@tensorflow/tfjs.js**: Full TF.js mock for Vitest/jsdom tests, applied via the `test.alias` entry in `vite.config.js` (extended with `tf.input`, `layerNormalization`, `reshape`, `add`, `softmax`, `dot`, `globalAveragePooling1d`, chainable `apply` for the functional API). Tracks live tensors with real `tidy` scope semantics: `tf.memory().numTensors` counts undisposed mock tensors, so tests can assert leak-freedom
+- **components/ErrorBoundary.jsx**: Class-based boundary with a recoverable `role="alert"` fallback; wraps the Global Stats tab so malformed API data can't white-screen the app
 
 ### Neural Network
 
@@ -52,7 +52,7 @@ Hidden: Dense(128, relu, L2, dropout 0.3)
 Output: Dense(3, softmax) → probability for Rock/Paper/Scissors
 ```
 
-Training: In the "learning" strategy, once at least 25 rounds have been played (`TRAINING_BATCH_SIZE = 25`), each round triggers training on the last 25 games (3 epochs, 20% validation split). Each sample uses only the games that preceded it as context, so the label isn't leaked into the input. The displayed "AI Model Accuracy" is the final-epoch **validation** accuracy (falls back to training accuracy if the split is unavailable). `encodeGameSequence` right-aligns short histories — the most recent round is always the last timestep, with zero-padding at the front — so the GRU/transformer never mistake padding for recent moves.
+Training: In the "learning" strategy, once at least 25 rounds have been played (`TRAINING_BATCH_SIZE = 25`), each round triggers training on the last 25 games (3 epochs, 20% validation split). Each sample uses only the games that preceded it as context, so the label isn't leaked into the input. The displayed "AI Model Accuracy" is the final-epoch **validation** accuracy (falls back to training accuracy if the split is unavailable). `encodeGameSequence` right-aligns short histories (the most recent round is always the last timestep, with zero-padding at the front) so the GRU/transformer never mistake padding for recent moves.
 
 ### Prediction Sampling
 
@@ -60,7 +60,7 @@ Training: In the "learning" strategy, once at least 25 rounds have been played (
 
 ### State Flow
 
-1. `initializeModel()` runs on mount — tries to load saved model from IndexedDB, falls back to creating new one
+1. `initializeModel()` runs on mount: tries to load saved model from IndexedDB, falls back to creating new one
 2. `useGameStorage` loads saved game history from localStorage
 3. Player clicks move → `handlePlayerMove()`
 4. AI strategy calculates response (switch on `aiStrategy`)
@@ -113,9 +113,9 @@ Dynamic class names like `bg-${color}-50` don't work with Tailwind JIT. Use stat
 
 The main UI is split into three tabs (`activeTab` state in `App.jsx`, rendered by `components/Tabs.jsx`):
 
-- **🎮 Game** — the playable interface (existing UI)
-- **🌍 Global Stats** — `StatsTab` fetches `${VITE_TELEMETRY_URL}/stats` and renders aggregate counts, outcomes, move distribution, win rate by strategy, and win rate by model architecture. Shows a friendly "telemetry not configured" message when `VITE_TELEMETRY_URL` is empty.
-- **ℹ️ About** — `AboutTab` shows project info, the active TF.js backend, telemetry status, and a "Reset consent" button.
+- **🎮 Game**: the playable interface (existing UI)
+- **🌍 Global Stats**: `StatsTab` fetches `${VITE_TELEMETRY_URL}/stats` and renders aggregate counts, outcomes, move distribution, win rate by strategy, and win rate by model architecture. Shows a friendly "telemetry not configured" message when `VITE_TELEMETRY_URL` is empty.
+- **ℹ️ About**: `AboutTab` shows project info, the active TF.js backend, telemetry status, and a "Reset consent" button.
 
 Each tab panel is a `role="tabpanel"` with `id="tabpanel-{id}"` matching the `aria-controls` on the tab.
 
@@ -134,7 +134,7 @@ A `<select id="model-arch-select">` directly above the strategy radiogroup lets 
 Disabled by default. Activates only when `VITE_TELEMETRY_URL` is set at build time **and** the user clicks "Accept" on the consent banner.
 
 - `useTelemetry()` exposes `{consent, grant, deny, reset, recordRound, enabled, sessionId}`
-- After every round in `handlePlayerMove`, the app calls `telemetry.recordRound({playerMove, aiMove, result, sequence, strategy, modelArch})` — the hook adds `sessionId`, `schemaVersion`, and `timestamp` and fires-and-forgets via `fetch(..., {keepalive: true})`. The Lambda requires `playerMove`/`aiMove`/`result` at top level and strictly validates `sequence` entries (`src/App.telemetry.test.js` + `infra/lambda/index.test.mjs` pin both sides of the contract)
+- After every round in `handlePlayerMove`, the app calls `telemetry.recordRound({playerMove, aiMove, result, sequence, strategy, modelArch})`. The hook adds `sessionId`, `schemaVersion`, and `timestamp` and fires-and-forgets via `fetch(..., {keepalive: true})`. The Lambda requires `playerMove`/`aiMove`/`result` at top level and strictly validates `sequence` entries (`src/App.telemetry.test.js` + `infra/lambda/index.test.mjs` pin both sides of the contract)
 - `ConsentBanner` is mounted only when `telemetry.enabled && telemetry.consent === null`
 - No IP, no fingerprint, no cookies. Backend stores rounds with a 90-day TTL (DynamoDB auto-deletes)
 
@@ -171,16 +171,16 @@ All color-bearing components ship matching `dark:` variants; transitions are gat
 - StrategyInfoModal traps Tab focus, closes on Escape, restores focus to its trigger, and locks background scroll while open
 - All interactive elements have `focus-visible:ring-4` rings tuned for both light and dark themes
 - Game history rendered as `<ul><li>` with descriptive `aria-label` per entry; emoji glyphs use `role="img" aria-label={moveName}`
-- Color contrast bumped to AA (e.g. move buttons `bg-blue-600`; Save/Delete model buttons `bg-green-700`/`bg-orange-700` — both ≥ 4.5:1 with white text)
+- Color contrast bumped to AA (e.g. move buttons `bg-blue-600`; Save/Delete model buttons `bg-green-700`/`bg-orange-700`, both ≥ 4.5:1 with white text)
 
 ## Testing
 
-Tests run under Vitest (`globals: true`, jsdom environment — see the `test` block in `vite.config.js`). TensorFlow.js is mocked in `src/__mocks__/@tensorflow/tfjs.js`, routed to all imports via `test.alias` (Vitest has no Jest-style automocking from `__mocks__` directories). The mock provides stub implementations for all TF.js APIs used in the app.
+Tests run under Vitest (`globals: true`, jsdom environment; see the `test` block in `vite.config.js`). TensorFlow.js is mocked in `src/__mocks__/@tensorflow/tfjs.js`, routed to all imports via `test.alias` (Vitest has no Jest-style automocking from `__mocks__` directories). The mock provides stub implementations for all TF.js APIs used in the app.
 
 Key test behaviors:
 - Vitest keeps mock implementations between tests by default (no `resetMocks` override needed, unlike CRA's Jest config)
 - Model initialization succeeds against the mock; the degraded-fallback path is exercised deliberately via `mockImplementationOnce` forced failures
-- Tests use `fireEvent` (not `userEvent.setup()` — project uses @testing-library/user-event v13)
+- Tests use `fireEvent` (not `userEvent.setup()`, since the project uses @testing-library/user-event v13)
 - Console errors for TF.js and model initialization are suppressed in `setupTests.js`
 - The Lambda's validation tests are separate: `cd infra/lambda && node --test` (excluded from Vitest via the `include` pattern)
 
@@ -190,7 +190,7 @@ The trained neural network model is saved to IndexedDB using TensorFlow.js's bui
 
 - **Auto-save**: Debounced save 1.5 s after each successful training run in the "learning" strategy
 - **Manual save**: "Save Model" button in the UI
-- **Load on startup**: Automatically loads the saved model if one exists **and** its recorded architecture matches the selected one — all architectures share the single IndexedDB slot, so the metadata tags the slot with `arch` and `loadModel(expectedArch)` refuses a mismatch
+- **Load on startup**: Automatically loads the saved model if one exists **and** its recorded architecture matches the selected one. All architectures share the single IndexedDB slot, so the metadata tags the slot with `arch` and `loadModel(expectedArch)` refuses a mismatch
 - **Reset**: "Reset AI Model" deletes the saved model before rebuilding, so a reload can't resurrect pre-reset weights
 - **Storage location**: IndexedDB (`indexeddb://tiny-ml-game-model`)
 - **Metadata**: `{exists, lastSaved, arch}` in localStorage (`tiny-ml-game-model-meta`)
@@ -213,7 +213,7 @@ const {
 ## Known Limitations
 
 - Training is synchronous and can briefly block UI on slower devices
-- App.jsx is still large (~1,000 lines) — pure logic now lives in `gameLogic.js`, but UI/state could benefit from further decomposition
+- App.jsx is still large (~1,000 lines). Pure logic now lives in `gameLogic.js`, but UI/state could benefit from further decomposition
 - Full `@tensorflow/tfjs` bundle is shipped (no per-backend split yet)
 
 ## Storage Hooks
@@ -241,12 +241,12 @@ Both `useGameStorage` and `useModelStorage` feature-detect localStorage availabi
 
 Public-facing roadmap lives in `README.md`. Implementation notes for each item:
 
-- **Section 508 / WCAG 2.1 AA conformance statement** — current implementation already covers AA (skip link, radiogroup semantics, keyboard shortcuts, AA contrast, motion-safe transitions). To formalize: add a VPAT-style statement page (likely a new `components/AccessibilityTab.js` or a section inside `AboutTab`), and wire `@axe-core/react` (dev-only) plus `vitest-axe` smoke tests in CI so AA regressions fail the build.
-- **AI-agent accessible** — ship `public/llms.txt` describing the game, the 15-feature encoding, telemetry schema (matching `useTelemetry` payload), and the `/stats` endpoint. Add a `public/.well-known/ai-plugin.json`-style manifest for agent discovery. Keep `robots.txt` allowing GPTBot/ClaudeBot/PerplexityBot. Make sure the static HTML still has meaningful `<meta>` and a server-rendered fallback summary so agents that don't run JS get something useful.
-- **Claude.ai / MCP accessible** — small MCP server (Node, deployed as a second Lambda Function URL or Cloudflare Worker) exposing tools like `get_aggregate_stats`, `get_winrate_by_arch`, `get_dataset_card`. List it in the Anthropic MCP registry once stable. The MCP server reads the same DynamoDB table the StatsTab hits, so no new data plane.
-- **HF dataset export** — DynamoDB → JSONL/Parquet job. Schema already matches what we'd publish: `{sessionId (hashed with random salt at export time), sequence, strategy, modelArch, schemaVersion, timestamp}`. Lambda or one-off `boto3` script under `infra/scripts/`. Dataset card needs explicit consent disclosure and a selection-bias caveat (only opt-in users).
-- **HF Community blog post** — outline drafted in chat: hook (humans aren't random) → 15-feature setup → three architectures side-by-side → annealed-randomness sampling rationale → aggregate win rates from telemetry → comparison with `iocaine powder` → dataset/repo links → limitations. Wait until ~500–1000 rounds across all three architectures before drafting.
-- **AI vs AI vs `iocaine powder` mode** — needs a tournament harness (probably `src/tournament.js`) that loops N rounds per matchup using each architecture's `predictNextMove` against the others and against a JS port of `iocaine powder`. Render a results matrix in a new tab or a sub-section of the Stats tab.
-- **TF.js backend split + WebGPU** — swap `@tensorflow/tfjs` for `@tensorflow/tfjs-core` + per-backend imports (`tfjs-backend-webgl`, `tfjs-backend-webgpu`). Detect WebGPU support and prefer it; fall back to WebGL. Surface the active backend in the About tab (already wired via `tfBackend`).
-- **CRA → Vite migration** — ✅ done (Vite 8 + Vitest 4): `REACT_APP_*` → `VITE_*`, JSX files renamed to `.jsx`, TF.js mock wired via `test.alias`, deploy from `dist/`, dev server pinned to port 3000 for the Lambda CORS allowlist.
-- **React 19 polish** — Actions for the Save/Delete model buttons; `use()` for the StatsTab fetch (currently a custom effect). Keep the suspense boundary local so the rest of the tab still renders.
+- **Section 508 / WCAG 2.1 AA conformance statement**: current implementation already covers AA (skip link, radiogroup semantics, keyboard shortcuts, AA contrast, motion-safe transitions). To formalize: add a VPAT-style statement page (likely a new `components/AccessibilityTab.js` or a section inside `AboutTab`), and wire `@axe-core/react` (dev-only) plus `vitest-axe` smoke tests in CI so AA regressions fail the build.
+- **AI-agent accessible**: ship `public/llms.txt` describing the game, the 15-feature encoding, telemetry schema (matching `useTelemetry` payload), and the `/stats` endpoint. Add a `public/.well-known/ai-plugin.json`-style manifest for agent discovery. Keep `robots.txt` allowing GPTBot/ClaudeBot/PerplexityBot. Make sure the static HTML still has meaningful `<meta>` and a server-rendered fallback summary so agents that don't run JS get something useful.
+- **Claude.ai / MCP accessible**: small MCP server (Node, deployed as a second Lambda Function URL or Cloudflare Worker) exposing tools like `get_aggregate_stats`, `get_winrate_by_arch`, `get_dataset_card`. List it in the Anthropic MCP registry once stable. The MCP server reads the same DynamoDB table the StatsTab hits, so no new data plane.
+- **HF dataset export**: DynamoDB → JSONL/Parquet job. Schema already matches what we'd publish: `{sessionId (hashed with random salt at export time), sequence, strategy, modelArch, schemaVersion, timestamp}`. Lambda or one-off `boto3` script under `infra/scripts/`. Dataset card needs explicit consent disclosure and a selection-bias caveat (only opt-in users).
+- **HF Community blog post**: outline drafted in chat. Hook (humans aren't random) → 15-feature setup → three architectures side-by-side → annealed-randomness sampling rationale → aggregate win rates from telemetry → comparison with `iocaine powder` → dataset/repo links → limitations. Wait until ~500–1000 rounds across all three architectures before drafting.
+- **AI vs AI vs `iocaine powder` mode**: needs a tournament harness (probably `src/tournament.js`) that loops N rounds per matchup using each architecture's `predictNextMove` against the others and against a JS port of `iocaine powder`. Render a results matrix in a new tab or a sub-section of the Stats tab.
+- **TF.js backend split + WebGPU**: swap `@tensorflow/tfjs` for `@tensorflow/tfjs-core` + per-backend imports (`tfjs-backend-webgl`, `tfjs-backend-webgpu`). Detect WebGPU support and prefer it; fall back to WebGL. Surface the active backend in the About tab (already wired via `tfBackend`).
+- **CRA → Vite migration**: ✅ done (Vite 8 + Vitest 4). `REACT_APP_*` → `VITE_*`, JSX files renamed to `.jsx`, TF.js mock wired via `test.alias`, deploy from `dist/`, dev server pinned to port 3000 for the Lambda CORS allowlist.
+- **React 19 polish**: Actions for the Save/Delete model buttons; `use()` for the StatsTab fetch (currently a custom effect). Keep the suspense boundary local so the rest of the tab still renders.

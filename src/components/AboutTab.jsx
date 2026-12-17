@@ -14,7 +14,7 @@ const AboutTab = ({ backend, telemetryStatus, onResetConsent }) => (
         browser. No backend required to play; everything trains on-device with TensorFlow.js.
       </p>
       <p className="text-gray-700 dark:text-gray-300 mb-3">
-        You can pick which model architecture the AI uses — a simple MLP, a recurrent GRU,
+        You can pick which model architecture the AI uses: a simple MLP, a recurrent GRU,
         or a tiny self-attention Transformer. Each one sees the same encoded last-5-rounds
         sequence and predicts your next move.
       </p>

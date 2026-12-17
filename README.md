@@ -32,7 +32,7 @@ Switch between architectures from the dropdown above the strategy picker. All th
 | **GRU** | reshape (5, 3) → GRU(32) → Dense(16) → Dense(3) |
 | **Transformer** | single-head self-attention (d_model=8) → residual + layerNorm → FFN → residual + layerNorm → global average pool → Dense(3) |
 
-Once you've played 25 rounds, the model retrains on the last 25 after every move you make (before that there isn't enough data, so it plays mostly at random — the UI shows a countdown). Predictions are sampled from the softmax (not argmax) with an annealed randomness floor so the model can commit to learned patterns over time.
+Once you've played 25 rounds, the model retrains on the last 25 after every move you make (before that there isn't enough data, so it plays mostly at random; the UI shows a countdown). Predictions are sampled from the softmax (not argmax) with an annealed randomness floor so the model can commit to learned patterns over time.
 
 ## Persistence
 
@@ -44,9 +44,9 @@ Once you've played 25 rounds, the model retrains on the last 25 after every move
 
 ## Tabs
 
-- **🎮 Game** — the playable interface
-- **🌍 Global Stats** — aggregate counts, outcomes, move distribution, win rate by strategy and architecture (only populated when telemetry is configured)
-- **ℹ️ About** — project info, active TF.js backend, telemetry status, consent reset
+- **🎮 Game**: the playable interface
+- **🌍 Global Stats**: aggregate counts, outcomes, move distribution, win rate by strategy and architecture (only populated when telemetry is configured)
+- **ℹ️ About**: project info, active TF.js backend, telemetry status, consent reset
 
 ## Telemetry (opt-in)
 
@@ -102,15 +102,15 @@ Built to WCAG 2.1 AA / Section 508. Highlights: skip link, real `radiogroup` for
 
 ## Roadmap
 
-- **Section 508 / WCAG 2.1 AA conformance statement** — the app already targets AA (see [Accessibility](#accessibility)); next step is a published VPAT-style conformance statement in the About tab and an automated axe-core check in CI so regressions are caught.
-- **AI-agent accessible** — add an `llms.txt` and a small machine-readable manifest (game rules, move encoding, telemetry schema, public stats endpoint) so coding agents and research bots can interact with Roshambot programmatically. Keep `robots.txt` permissive for well-behaved AI crawlers.
-- **Claude.ai / MCP accessible** — expose the public stats endpoint (and eventually the HF dataset) through a tiny MCP server so Claude.ai, Claude Desktop, and other MCP-aware clients can query aggregate stats and pull the dataset card without scraping.
-- **Public dataset on Hugging Face** — once enough opt-in rounds are collected, publish a permissively-licensed dataset (likely CC0) of `(sequence, strategy, modelArch)` rows for anyone studying human RPS bias or training their own bots. Will include a dataset card with collection methodology, consent disclosure, and a "selection bias" caveat.
-- **HF Community blog post** — *"Three tiny architectures vs. human RPS players"*. Walks through the model design, the annealed-randomness sampling trick, aggregate win-rate results from the dataset, and a head-to-head against `iocaine powder` (the 1999 RoShamBo champion).
-- **AI vs AI vs `iocaine powder` mode** — let the three neural architectures and the classical bot play tournaments in-browser to feed the blog post a real comparison table.
-- **TF.js backend split + WebGPU** — ship per-backend bundles and try the WebGPU backend for faster training on capable browsers.
-- ~~**CRA → Vite migration**~~ — done: Vite 8 + Vitest 4 now power dev, build, and tests.
-- **React 19 polish** — adopt Actions and `use()` where they actually simplify code.
+- **Section 508 / WCAG 2.1 AA conformance statement**: the app already targets AA (see [Accessibility](#accessibility)); next step is a published VPAT-style conformance statement in the About tab and an automated axe-core check in CI so regressions are caught.
+- **AI-agent accessible**: add an `llms.txt` and a small machine-readable manifest (game rules, move encoding, telemetry schema, public stats endpoint) so coding agents and research bots can interact with Roshambot programmatically. Keep `robots.txt` permissive for well-behaved AI crawlers.
+- **Claude.ai / MCP accessible**: expose the public stats endpoint (and eventually the HF dataset) through a tiny MCP server so Claude.ai, Claude Desktop, and other MCP-aware clients can query aggregate stats and pull the dataset card without scraping.
+- **Public dataset on Hugging Face**: once enough opt-in rounds are collected, publish a permissively-licensed dataset (likely CC0) of `(sequence, strategy, modelArch)` rows for anyone studying human RPS bias or training their own bots. Will include a dataset card with collection methodology, consent disclosure, and a "selection bias" caveat.
+- **HF Community blog post**: *"Three tiny architectures vs. human RPS players"*. Walks through the model design, the annealed-randomness sampling trick, aggregate win-rate results from the dataset, and a head-to-head against `iocaine powder` (the 1999 RoShamBo champion).
+- **AI vs AI vs `iocaine powder` mode**: let the three neural architectures and the classical bot play tournaments in-browser to feed the blog post a real comparison table.
+- **TF.js backend split + WebGPU**: ship per-backend bundles and try the WebGPU backend for faster training on capable browsers.
+- ~~**CRA → Vite migration**~~: done. Vite 8 + Vitest 4 now power dev, build, and tests.
+- **React 19 polish**: adopt Actions and `use()` where they actually simplify code.
 
 ## Notes
 
