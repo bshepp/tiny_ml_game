@@ -36,6 +36,14 @@ describe('StatsTab robustness', () => {
     expect(screen.getByText(/3 rounds · player wins 50%/)).toBeInTheDocument();
   });
 
+  test('says which time window the round count covers', async () => {
+    fetchStats.mockResolvedValueOnce({ ok: true, data: statsData({ windowDays: 7 }) });
+
+    render(<StatsTab />);
+
+    expect(await screen.findByText('rounds played by everyone in the last 7 days')).toBeInTheDocument();
+  });
+
   test('a stale slow response does not overwrite a newer one', async () => {
     let resolveStale;
     fetchStats

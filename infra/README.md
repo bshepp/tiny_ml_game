@@ -38,7 +38,9 @@ Then take the `function_url` output and either:
    ```sh
    VITE_TELEMETRY_URL=https://<id>.lambda-url.us-east-1.on.aws npm run build
    ```
-2. Or commit it to `.env.production` (it's a public endpoint anyway).
+2. Or put it in a local `.env.production` file, which `npm run build` and
+   `npm run deploy` pick up automatically. Git ignores that file, so each
+   machine you build on needs its own copy.
 
 ## Tear down
 

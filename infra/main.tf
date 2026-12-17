@@ -172,7 +172,7 @@ resource "aws_lambda_permission" "public_invoke_via_function_url" {
 
 output "function_url" {
   value       = aws_lambda_function_url.api.function_url
-  description = "Set REACT_APP_TELEMETRY_URL to this value (without trailing slash)"
+  description = "Set VITE_TELEMETRY_URL to this value (without trailing slash)"
 }
 
 output "table_name" {

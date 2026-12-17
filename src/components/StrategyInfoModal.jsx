@@ -34,11 +34,11 @@ const STRATEGY_DETAILS = [
 
 const ARCH_DETAILS = {
   dense:
-    'Three fully-connected layers (128 → 64 → 32 → 3) with ReLU, L2 regularization, and dropout. Treats the 15 input features as a flat vector. Fast and a strong baseline, but blind to the temporal order of your moves.',
+    'Three fully-connected layers (128 → 64 → 32 → 3) with ReLU, L2 regularization, and dropout. Treats the 15 input features as a flat vector. Fast and a strong baseline, but with nothing built in to tell it the rounds form a sequence.',
   gru:
     'Reshapes the 15 features into a (5 step × 3 feature) sequence and runs it through a GRU recurrent cell, then a small dense head. Better at picking up order-sensitive patterns like "after a loss I always switch."',
   transformer:
-    'A single self-attention head (d_model = 8) with Q/K/V projections, scaled dot-product attention, residual + layer-norm, feed-forward, and global average pooling. ~1k parameters total, but architecturally the same family as modern LLMs.',
+    'A single self-attention head (d_model = 8) with Q/K/V projections, scaled dot-product attention, residual + layer-norm, feed-forward, and global average pooling. ~600 parameters total, but architecturally the same family as modern LLMs.',
 };
 
 const StrategyInfoModal = ({ open, onClose }) => {

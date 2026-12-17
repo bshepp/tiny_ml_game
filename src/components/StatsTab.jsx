@@ -125,7 +125,9 @@ const StatsTab = () => {
         <p className="text-3xl font-bold text-purple-700 dark:text-purple-300 mb-1">
           {totalRounds.toLocaleString()}
         </p>
-        <p className="text-sm text-gray-600 dark:text-gray-300">total rounds played by everyone</p>
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          rounds played by everyone{data.windowDays ? ` in the last ${data.windowDays} days` : ''}
+        </p>
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
