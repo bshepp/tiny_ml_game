@@ -1,0 +1,30 @@
+# Routine dependency updates, once a month. Minor and patch releases arrive as
+# one pull request per area; each major release gets its own, since those can
+# need code changes. Security fixes are not held to this schedule.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      app-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /infra/lambda
+    schedule:
+      interval: monthly
+    groups:
+      lambda-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule:
+      interval: monthly
