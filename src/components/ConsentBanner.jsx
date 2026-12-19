@@ -7,12 +7,14 @@ const ConsentBanner = ({ onAccept, onDecline }) => (
     className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 sm:max-w-md z-50 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl shadow-2xl p-4 motion-safe:transition-colors"
   >
     <h2 className="text-base font-bold text-gray-900 dark:text-gray-50 mb-1">
-      Help improve the AI?
+      Share your rounds?
     </h2>
     <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
-      Roshambot can collect anonymous game rounds (your moves, the AI&apos;s moves, the
-      strategy + model architecture in use) to power the global Stats tab. No accounts,
-      no personal data, no cookies. You can change your mind anytime.
+      Roshambot can collect anonymous game rounds: your moves, the AI&apos;s moves, the
+      result, and the strategy and model in use. They power the global Stats tab and may
+      be published in an open research dataset. No accounts, no personal data, no cookies.
+      You can stop sharing anytime in the About tab, but rounds already shared can&apos;t
+      be taken back.
     </p>
     <div className="flex gap-2">
       <button

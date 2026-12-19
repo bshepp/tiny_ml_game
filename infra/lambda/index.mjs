@@ -39,6 +39,10 @@ const isValidSequenceEntry = (e) =>
   VALID_MOVES.has(e.aiMove) &&
   VALID_RESULTS.has(e.result);
 
+// Which wording of the consent banner the player accepted. Clients from before
+// the banner had versions don't send one.
+const isValidConsentVersion = (v) => Number.isInteger(v) && v >= 1 && v <= 1000;
+
 const corsHeaders = (origin) => {
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0] || '*';
   return {
@@ -71,6 +75,7 @@ export const validateRound = (r) => {
   if (r.strategy && !VALID_STRATEGIES.has(r.strategy)) return 'bad strategy';
   if (r.modelArch && !VALID_ARCHS.has(r.modelArch)) return 'bad modelArch';
   if (r.sessionId && (typeof r.sessionId !== 'string' || !SESSION_ID_RE.test(r.sessionId))) return 'bad sessionId';
+  if (r.consentVersion !== undefined && !isValidConsentVersion(r.consentVersion)) return 'bad consentVersion';
   if (r.sequence && !Array.isArray(r.sequence)) return 'bad sequence';
   if (r.sequence && r.sequence.length > 10) return 'sequence too long';
   if (r.sequence && !r.sequence.every(isValidSequenceEntry)) return 'bad sequence entry';
@@ -109,6 +114,7 @@ export const handler = async (event) => {
         modelArch: body.modelArch || 'dense',
         sessionId: body.sessionId || 'anon',
         sequence: body.sequence || [],
+        ...(body.consentVersion !== undefined && { consentVersion: body.consentVersion }),
         ts: now.toISOString(),
         ttl: Math.floor(now.getTime() / 1000) + TTL_DAYS * 86400,
       };

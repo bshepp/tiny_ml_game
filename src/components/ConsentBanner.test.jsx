@@ -19,4 +19,15 @@ describe('ConsentBanner', () => {
     fireEvent.click(screen.getByRole('button', { name: /decline|no thanks/i }));
     expect(onDecline).toHaveBeenCalled();
   });
+
+  test('says what accepting covers before the player chooses', () => {
+    render(<ConsentBanner onAccept={() => {}} onDecline={() => {}} />);
+    const banner = screen.getByRole('status');
+
+    // Both uses of the rounds, and that sharing can be stopped but not undone.
+    expect(banner).toHaveTextContent(/Stats tab/i);
+    expect(banner).toHaveTextContent(/published in an open research dataset/i);
+    expect(banner).toHaveTextContent(/stop sharing/i);
+    expect(banner).toHaveTextContent(/can't be taken back/i);
+  });
 });

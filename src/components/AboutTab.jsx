@@ -67,6 +67,8 @@ const AboutTab = ({ backend, telemetryStatus, onResetConsent }) => (
         <li>Game history and trained weights stay on your device unless you accept the data-collection prompt.</li>
         <li>If you accept, only anonymized round records are sent: the moves, the result, the strategy, and the model architecture.</li>
         <li>A random session id is generated per browser so rounds can be grouped without identifying you.</li>
+        <li>Shared rounds power the Global Stats tab. They may also be kept and published in an open research dataset.</li>
+        <li>You can stop sharing with the reset button above. Rounds already shared can&apos;t be taken back.</li>
       </ul>
     </section>
   </div>

@@ -93,3 +93,38 @@ test('handler rejects oversized bodies before parsing', async () => {
   const res = await handler(event);
   assert.equal(res.statusCode, 413);
 });
+
+const postRound = async (round) => {
+  let stored;
+  setDdbClient({
+    send: async (command) => {
+      stored = command.input.Item;
+      return {};
+    },
+  });
+  const res = await handler({
+    requestContext: { http: { method: 'POST', path: '/round' } },
+    headers: {},
+    body: JSON.stringify(round),
+  });
+  return { res, stored };
+};
+
+test('stores which consent wording the player accepted', async () => {
+  const { res, stored } = await postRound({ ...clientRound(), consentVersion: 2 });
+  assert.equal(res.statusCode, 204);
+  assert.equal(stored.consentVersion, 2);
+});
+
+test('stores no consent version for rounds from older clients', async () => {
+  const { res, stored } = await postRound(clientRound());
+  assert.equal(res.statusCode, 204);
+  assert.equal('consentVersion' in stored, false);
+});
+
+test('rejects a consent version that is not a small positive whole number', () => {
+  for (const bad of ['2', 0, -1, 1.5, 1001, null, true, [2]]) {
+    const r = { ...clientRound(), consentVersion: bad };
+    assert.equal(validateRound(r), 'bad consentVersion', `consentVersion ${JSON.stringify(bad)}`);
+  }
+});
