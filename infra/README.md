@@ -71,8 +71,22 @@ rounds that are new and never removes any, including ones the table has since
 deleted. Run it at least every 90 days or the rounds in between are lost.
 
 Git ignores `infra/backups/`. The file holds raw rounds with their session
-ids, so keep it out of the repository, and copy it somewhere off this machine
-if the data matters to you.
+ids, so keep it out of the repository.
+
+### Off-machine copy
+
+The local file is one copy on one disk. The hosted site's rounds are also kept
+in a private Hugging Face dataset repo, `bshepp/roshambot-rounds-raw`. Refresh
+it after each backup run, from the repository root:
+
+```sh
+hf upload bshepp/roshambot-rounds-raw infra/backups/rounds.jsonl rounds.jsonl --type dataset
+```
+
+That repo must stay private, and must not be switched to public later: its
+history would be published with it. It holds raw session ids, and rounds with
+no `consentVersion`, whose players agreed to the Stats tab only. The public
+dataset on the roadmap will be a separate repo built from a cleaned export.
 
 ## API
 
