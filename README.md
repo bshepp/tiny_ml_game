@@ -111,7 +111,7 @@ Built to WCAG 2.1 AA / Section 508. Highlights: skip link, real `radiogroup` for
 - **HF Community blog post**: *"Three tiny architectures vs. human RPS players"*. Walks through the model design, the annealed-randomness sampling trick, aggregate win-rate results from the dataset, and a head-to-head against `iocaine powder` (the 1999 RoShamBo champion).
 - **AI vs AI vs `iocaine powder` mode**: let the three neural architectures and the classical bot play tournaments in-browser to feed the blog post a real comparison table.
 - **TF.js backend split + WebGPU**: ship per-backend bundles and try the WebGPU backend for faster training on capable browsers.
-- ~~**CRA → Vite migration**~~: done. Vite 8 + Vitest 4 now power dev, build, and tests.
+- ~~**CRA → Vite migration**~~: done. Vite 8 + Vitest 5 now power dev, build, and tests.
 - **React 19 polish**: adopt Actions and `use()` where they actually simplify code.
 
 ## Notes

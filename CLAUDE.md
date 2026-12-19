@@ -182,7 +182,7 @@ Tests run under Vitest (`globals: true`, jsdom environment; see the `test` block
 Key test behaviors:
 - Vitest keeps mock implementations between tests by default (no `resetMocks` override needed, unlike CRA's Jest config)
 - Model initialization succeeds against the mock; the degraded-fallback path is exercised deliberately via `mockImplementationOnce` forced failures
-- Tests use `fireEvent` (not `userEvent.setup()`, since the project uses @testing-library/user-event v13)
+- Tests use `fireEvent`. `@testing-library/user-event` is not installed (it was removed as unused)
 - Console errors for TF.js and model initialization are suppressed in `setupTests.js`
 - The Lambda's validation tests are separate: `cd infra/lambda && node --test` (excluded from Vitest via the `include` pattern). The backup script's merge tests are `node --test infra/scripts/backup-rounds.test.mjs`. CI runs both
 
@@ -250,5 +250,5 @@ Public-facing roadmap lives in `README.md`. Implementation notes for each item:
 - **HF Community blog post**: outline drafted in chat. Hook (humans aren't random) → 15-feature setup → three architectures side-by-side → annealed-randomness sampling rationale → aggregate win rates from telemetry → comparison with `iocaine powder` → dataset/repo links → limitations. Wait until ~500–1000 rounds across all three architectures before drafting.
 - **AI vs AI vs `iocaine powder` mode**: needs a tournament harness (probably `src/tournament.js`) that loops N rounds per matchup using each architecture's `predictNextMove` against the others and against a JS port of `iocaine powder`. Render a results matrix in a new tab or a sub-section of the Stats tab.
 - **TF.js backend split + WebGPU**: swap `@tensorflow/tfjs` for `@tensorflow/tfjs-core` + per-backend imports (`tfjs-backend-webgl`, `tfjs-backend-webgpu`). Detect WebGPU support and prefer it; fall back to WebGL. Surface the active backend in the About tab (already wired via `tfBackend`).
-- **CRA → Vite migration**: ✅ done (Vite 8 + Vitest 4). `REACT_APP_*` → `VITE_*`, JSX files renamed to `.jsx`, TF.js mock wired via `test.alias`, deploy from `dist/`, dev server pinned to port 3000 for the Lambda CORS allowlist.
+- **CRA → Vite migration**: ✅ done (Vite 8, now with Vitest 5). `REACT_APP_*` → `VITE_*`, JSX files renamed to `.jsx`, TF.js mock wired via `test.alias`, deploy from `dist/`, dev server pinned to port 3000 for the Lambda CORS allowlist.
 - **React 19 polish**: Actions for the Save/Delete model buttons; `use()` for the StatsTab fetch (currently a custom effect). Keep the suspense boundary local so the rest of the tab still renders.
