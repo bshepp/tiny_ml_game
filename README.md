@@ -50,7 +50,9 @@ Once you've played 25 rounds, the model retrains on the last 25 after every move
 
 ## Telemetry (opt-in)
 
-Disabled by default. The hosted build at [roshambot.briansheppard.com](https://roshambot.briansheppard.com) shows a consent banner the first time you play; declining keeps everything local. If you accept, each round sends `{playerMove, aiMove, result, sequence, strategy, modelArch, sessionId, schemaVersion, timestamp}` to a small AWS Lambda Function URL backed by DynamoDB with a 90-day TTL. No IP, no fingerprint, no cookies.
+Disabled by default. The hosted build at [roshambot.briansheppard.com](https://roshambot.briansheppard.com) shows a consent banner the first time you play; declining keeps everything local. If you accept, each round sends `{playerMove, aiMove, result, sequence, strategy, modelArch, sessionId, schemaVersion, consentVersion, timestamp}` to a small AWS Lambda Function URL backed by DynamoDB with a 90-day TTL. No IP, no fingerprint, no cookies.
+
+Shared rounds power the Global Stats tab, and may be archived before they expire and published in an open dataset (see the roadmap below). The banner says so. `consentVersion` records which wording of the banner a player accepted, and anyone who accepted an earlier wording is asked again before more rounds are sent.
 
 To run your own backend, see [infra/README.md](infra/README.md). Set `VITE_TELEMETRY_URL` at build time to point the client at your Lambda Function URL.
 

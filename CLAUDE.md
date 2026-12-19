@@ -32,8 +32,9 @@ Single-page React app built with Vite (Vitest for tests). No routing, no backend
 - **gameLogic.js**: Pure helpers, including `MOVE_NAMES`, `MOVE_EMOJI`, `getCounterMove`, `getResult`, `encodeGameSequence`, `playerMoveEntropy`, sequence constants
 - **hooks/useGameStorage.js**: localStorage persistence for game history (with feature detection)
 - **hooks/useModelStorage.js**: IndexedDB persistence for trained TF.js model
-- **hooks/useTelemetry.js**: Consent state (`tiny-ml-game-consent`), stable session id (`tiny-ml-game-session-id`), `recordRound(payload)` fire-and-forget
+- **hooks/useTelemetry.js**: Consent state (`tiny-ml-game-consent`, tied to the banner wording accepted in `tiny-ml-game-consent-version`), stable session id (`tiny-ml-game-session-id`), `recordRound(payload)` fire-and-forget
 - **infra/**: Terraform for AWS Lambda Function URL + DynamoDB. See `infra/README.md`.
+- **infra/scripts/backup-rounds.mjs**: Copies the rounds table into `infra/backups/rounds.jsonl` (git-ignored) so rounds outlive the 90-day TTL. Rerunnable; it only ever adds rounds
 - **\_\_mocks\_\_/@tensorflow/tfjs.js**: Full TF.js mock for Vitest/jsdom tests, applied via the `test.alias` entry in `vite.config.js` (extended with `tf.input`, `layerNormalization`, `reshape`, `add`, `softmax`, `dot`, `globalAveragePooling1d`, chainable `apply` for the functional API). Tracks live tensors with real `tidy` scope semantics: `tf.memory().numTensors` counts undisposed mock tensors, so tests can assert leak-freedom
 - **components/ErrorBoundary.jsx**: Class-based boundary with a recoverable `role="alert"` fallback; wraps the Global Stats tab so malformed API data can't white-screen the app
 
@@ -134,8 +135,9 @@ A `<select id="model-arch-select">` directly above the strategy radiogroup lets 
 Disabled by default. Activates only when `VITE_TELEMETRY_URL` is set at build time **and** the user clicks "Accept" on the consent banner.
 
 - `useTelemetry()` exposes `{consent, grant, deny, reset, recordRound, enabled, sessionId}`
-- After every round in `handlePlayerMove`, the app calls `telemetry.recordRound({playerMove, aiMove, result, sequence, strategy, modelArch})`. The hook adds `sessionId`, `schemaVersion`, and `timestamp` and fires-and-forgets via `fetch(..., {keepalive: true})`. The Lambda requires `playerMove`/`aiMove`/`result` at top level and strictly validates `sequence` entries (`src/App.telemetry.test.jsx` + `infra/lambda/index.test.mjs` pin both sides of the contract)
+- After every round in `handlePlayerMove`, the app calls `telemetry.recordRound({playerMove, aiMove, result, sequence, strategy, modelArch})`. The hook adds `sessionId`, `schemaVersion`, `consentVersion`, and `timestamp` and fires-and-forgets via `fetch(..., {keepalive: true})`. The Lambda requires `playerMove`/`aiMove`/`result` at top level and strictly validates `sequence` entries (`src/App.telemetry.test.jsx` + `infra/lambda/index.test.mjs` pin both sides of the contract)
 - `ConsentBanner` is mounted only when `telemetry.enabled && telemetry.consent === null`
+- Consent is tied to the banner's wording. `CONSENT_VERSION` (currently 2, which added that rounds may be published in an open research dataset) is stored on Accept and sent with every round as `consentVersion`; the Lambda stores it. A stored acceptance of any other version reads as `null`, so the banner returns and nothing is sent until the player accepts the current wording. A decline is kept as is. **Raise `CONSENT_VERSION` whenever the banner starts asking for more.** Rounds with no `consentVersion` predate this and were only agreed to for the Stats tab
 - No IP, no fingerprint, no cookies. Backend stores rounds with a 90-day TTL (DynamoDB auto-deletes)
 
 See `infra/README.md` for the AWS deployment.
@@ -182,7 +184,7 @@ Key test behaviors:
 - Model initialization succeeds against the mock; the degraded-fallback path is exercised deliberately via `mockImplementationOnce` forced failures
 - Tests use `fireEvent` (not `userEvent.setup()`, since the project uses @testing-library/user-event v13)
 - Console errors for TF.js and model initialization are suppressed in `setupTests.js`
-- The Lambda's validation tests are separate: `cd infra/lambda && node --test` (excluded from Vitest via the `include` pattern)
+- The Lambda's validation tests are separate: `cd infra/lambda && node --test` (excluded from Vitest via the `include` pattern). The backup script's merge tests are `node --test infra/scripts/backup-rounds.test.mjs`. CI runs both
 
 ## Model Persistence
 
@@ -244,7 +246,7 @@ Public-facing roadmap lives in `README.md`. Implementation notes for each item:
 - **Section 508 / WCAG 2.1 AA conformance statement**: current implementation already covers AA (skip link, radiogroup semantics, keyboard shortcuts, AA contrast, motion-safe transitions). To formalize: add a VPAT-style statement page (likely a new `components/AccessibilityTab.js` or a section inside `AboutTab`), and wire `@axe-core/react` (dev-only) plus `vitest-axe` smoke tests in CI so AA regressions fail the build.
 - **AI-agent accessible**: ship `public/llms.txt` describing the game, the 15-feature encoding, telemetry schema (matching `useTelemetry` payload), and the `/stats` endpoint. Add a `public/.well-known/ai-plugin.json`-style manifest for agent discovery. Keep `robots.txt` allowing GPTBot/ClaudeBot/PerplexityBot. Make sure the static HTML still has meaningful `<meta>` and a server-rendered fallback summary so agents that don't run JS get something useful.
 - **Claude.ai / MCP accessible**: small MCP server (Node, deployed as a second Lambda Function URL or Cloudflare Worker) exposing tools like `get_aggregate_stats`, `get_winrate_by_arch`, `get_dataset_card`. List it in the Anthropic MCP registry once stable. The MCP server reads the same DynamoDB table the StatsTab hits, so no new data plane.
-- **HF dataset export**: DynamoDB → JSONL/Parquet job. Schema already matches what we'd publish: `{sessionId (hashed with random salt at export time), sequence, strategy, modelArch, schemaVersion, timestamp}`. Lambda or one-off `boto3` script under `infra/scripts/`. Dataset card needs explicit consent disclosure and a selection-bias caveat (only opt-in users).
+- **HF dataset export**: DynamoDB → JSONL/Parquet job. Schema already matches what we'd publish: `{sessionId (hashed with random salt at export time), sequence, strategy, modelArch, schemaVersion, timestamp}`. Lambda or one-off script under `infra/scripts/`, reading from the table or from the `infra/backups/rounds.jsonl` backup. Export only rounds with `consentVersion >= 2`: earlier rounds were collected under wording that covered the Stats tab only. Dataset card needs explicit consent disclosure and a selection-bias caveat (only opt-in users).
 - **HF Community blog post**: outline drafted in chat. Hook (humans aren't random) → 15-feature setup → three architectures side-by-side → annealed-randomness sampling rationale → aggregate win rates from telemetry → comparison with `iocaine powder` → dataset/repo links → limitations. Wait until ~500–1000 rounds across all three architectures before drafting.
 - **AI vs AI vs `iocaine powder` mode**: needs a tournament harness (probably `src/tournament.js`) that loops N rounds per matchup using each architecture's `predictNextMove` against the others and against a JS port of `iocaine powder`. Render a results matrix in a new tab or a sub-section of the Stats tab.
 - **TF.js backend split + WebGPU**: swap `@tensorflow/tfjs` for `@tensorflow/tfjs-core` + per-backend imports (`tfjs-backend-webgl`, `tfjs-backend-webgpu`). Detect WebGPU support and prefer it; fall back to WebGL. Surface the active backend in the About tab (already wired via `tfBackend`).
