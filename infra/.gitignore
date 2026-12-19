@@ -4,3 +4,4 @@ build/
 *.tfstate.backup
 *.tfvars
 node_modules/
+backups/

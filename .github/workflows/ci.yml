@@ -28,7 +28,7 @@ jobs:
       - run: npm run build
 
   lambda:
-    name: Lambda tests
+    name: Lambda and backup script tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     defaults:
@@ -43,3 +43,4 @@ jobs:
           cache-dependency-path: infra/lambda/package-lock.json
       - run: npm ci
       - run: node --test
+      - run: node --test ../scripts/backup-rounds.test.mjs
