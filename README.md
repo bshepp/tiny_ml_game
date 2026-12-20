@@ -122,4 +122,4 @@ Built to WCAG 2.1 AA / Section 508. Highlights: skip link, real `radiogroup` for
 
 ## License
 
-MIT
+Apache License 2.0. See [LICENSE](LICENSE). Copyright 2025 Brian Sheppard.

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Rock Paper Scissors with TensorFlow.js ML opponent",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/bshepp/tiny_ml_game.git"
